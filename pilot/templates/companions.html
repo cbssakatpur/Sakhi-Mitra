@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import companion_card %}
+{% block title %}Companions — {{ brand }}{% endblock %}
+{% block content %}
+<h1>Companions</h1>
+<form class="filters" method="get" action="/companions">
+  <label>Service
+    <select name="service">
+      <option value="" {% if not service %}selected{% endif %}>Sakhi or Mitra</option>
+      <option value="SAKHI" {% if service == 'SAKHI' %}selected{% endif %}>Sakhi (women companions)</option>
+      <option value="MITRA" {% if service == 'MITRA' %}selected{% endif %}>Mitra (men companions)</option>
+    </select>
+  </label>
+  <label>Language
+    <select name="language">
+      <option value="">Any language</option>
+      {% for l in languages %}<option value="{{ l }}" {% if language == l %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-small" type="submit">Filter</button>
+</form>
+
+{% if companions %}
+<div class="grid-3">
+  {% for c in companions %}{{ companion_card(c) }}{% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <p>No companion matches those filters yet. <a href="/book">Send a request</a> and we'll find the best match for you, or let you know if we can't.</p>
+</div>
+{% endif %}
+{% endblock %}

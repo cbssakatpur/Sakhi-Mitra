@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}How it works — {{ brand }}{% endblock %}
+{% block content %}
+<h1>How it works</h1>
+<ol class="how">
+  <li><strong>Choose.</strong> Pick a companion, or tell us your language and whether you'd prefer a Sakhi or a Mitra and we'll match you.</li>
+  <li><strong>Request a time.</strong> Choose a date, a time window and 15, 30 or 45 minutes. You see the price per minute before anything else.</li>
+  <li><strong>Pay the link.</strong> We confirm your companion and send a secure payment link. Nothing is charged before you pay it.</li>
+  <li><strong>Talk.</strong> Your companion calls you from a masked number at the agreed time. Neither of you sees the other's real number, and you can hang up at any time.</li>
+  <li><strong>Talk again, if you like.</strong> Ask for the same companion next time, so you don't have to start from scratch.</li>
+</ol>
+<div class="card">
+  <h2>Pricing</h2>
+  <p>Most companions charge {{ rate|rupees }} per minute, including GST. A 15-minute call costs about {{ (rate * 15)|rupees }}.
+    You're charged for the minutes you actually talk, rounded up to the next minute; if a call ends early, the unused amount is refunded to you.
+    If a call doesn't connect for reasons on our side, you get a full refund.</p>
+</div>
+{% endblock %}

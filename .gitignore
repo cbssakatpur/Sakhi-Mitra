@@ -20,3 +20,6 @@ Thumbs.db
 # Local CDR Exports & Logs
 *.csv
 *.log
+
+# Pilot databases
+*.sqlite3

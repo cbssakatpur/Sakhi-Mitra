@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Safety rules — {{ brand }}{% endblock %}
+{% block content %}
+<h1>Safety rules</h1>
+<p class="lead">These rules protect customers and companions alike. Breaking them ends your access to the service.</p>
+<div class="grid-2">
+  <div class="card">
+    <h2>Everyone agrees to</h2>
+    <ul>
+      <li>Be an adult aged 18 or over.</li>
+      <li>Treat the other person with respect. Either side can end a call at any time.</li>
+      <li>Keep conversations free of sexual content, threats, abuse and hate.</li>
+      <li>Never ask for or share phone numbers, social media, addresses or other contact details.</li>
+      <li>Never arrange to meet in person.</li>
+      <li>Never send or ask for money, gifts or payments outside the platform.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>What we do</h2>
+    <ul>
+      <li>Verify every companion's identity and train them on boundaries, privacy and difficult situations.</li>
+      <li>Connect calls through masked numbers. Calls are not recorded.</li>
+      <li>Review every report and block or remove people who break the rules.</li>
+      <li>Refund calls that go wrong because of a rule break by the other side.</li>
+    </ul>
+  </div>
+</div>
+<div class="card boundary">
+  <h2>This is not crisis or medical care</h2>
+  <p>Companions are friendly listeners, not therapists, counsellors or doctors. If you are thinking about harming yourself or someone else, or you're in danger,
+    please call <strong>112</strong>, or Tele-MANAS on <strong>14416</strong> for free mental-health support, any time.</p>
+</div>
+<p><a class="btn btn-ghost" href="/report">Report a concern</a></p>
+{% endblock %}

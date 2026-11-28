@@ -1,0 +1,30 @@
+{% extends "admin_base.html" %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<h1>Companion applications</h1>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Received</th><th>Name</th><th>Phone</th><th>City</th><th>As</th><th>Languages</th><th>Hrs/wk</th><th>Why</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for a in rows %}
+  <tr>
+    <td>{{ a.created_at[:10] }}</td><td>{{ a.name }}</td><td>{{ a.phone }}</td><td>{{ a.city }}</td>
+    <td>{{ a.service|title }}</td><td>{{ a.languages }}</td><td>{{ a.hours_per_week }}</td>
+    <td class="clip">{{ a.why }}</td>
+    <td>
+      <form method="post" action="/admin/applications/{{ a.id }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <select name="status">
+          {% for s in ['NEW', 'INTERVIEW', 'TRAINING', 'ONBOARDED', 'DECLINED'] %}<option value="{{ s }}" {% if a.status == s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-small" type="submit">Set</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9" class="muted">No applications yet. Share /join with your recruiting channels.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

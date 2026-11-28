@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Ops console{% endblock %} — Sakhi/Mitra</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="admin">
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href="/admin">Sakhi<span>/</span>Mitra <small>ops</small></a>
+      <nav class="nav">
+        <a href="/admin">Bookings</a>
+        <a href="/admin/companions">Companions</a>
+        <a href="/admin/applications">Applications</a>
+        <a href="/admin/reports">Safety</a>
+        <a href="/admin/metrics">Metrics</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap wide">
+    {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

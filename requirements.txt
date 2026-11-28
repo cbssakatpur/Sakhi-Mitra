@@ -4,3 +4,8 @@ asyncpg==0.30.0
 redis==5.2.0
 httpx==0.28.1
 pydantic==2.10.3
+# Concierge pilot (pilot/)
+jinja2==3.1.4
+python-multipart==0.0.20
+# Tests
+pytest==8.3.4

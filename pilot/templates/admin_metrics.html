@@ -1,0 +1,47 @@
+{% extends "admin_base.html" %}
+{% block title %}Pilot metrics{% endblock %}
+{% block content %}
+<h1>Pilot metrics and go/no-go gate</h1>
+
+<div class="card gate gate-{{ 'go' if g.verdict == 'GO' else 'wait' }}">
+  <h2>Gate: {{ g.verdict }}</h2>
+  <ul class="checks">
+    <li class="{{ 'ok' if g.checks.contribution_positive_after_stress else 'fail' }}">Contribution stays positive with costs +20%:
+      {{ g.contribution_stressed_paise_min|rupees }}/min (base {{ g.contribution_base_paise_min|rupees }})</li>
+    <li class="{{ 'ok' if g.checks.ltv_beats_cac_with_margin else 'fail' }}">Lifetime value ≥ 1.25 × acquisition cost: need
+      {{ g.minutes_needed_per_payer if g.minutes_needed_per_payer is not none else '—' }} paid min/payer/year, have
+      {{ '%.0f'|format(m.minutes_per_payer_annualised) if m.minutes_per_payer_annualised is not none else '—' }}</li>
+    <li class="{{ 'ok' if g.checks.repeat_30d_at_least_25pct else 'fail' }}">30-day repeat ≥ 25%: {{ m.repeat_30d|pct }} (of {{ m.repeat_30d_eligible }} eligible payers)</li>
+    <li class="{{ 'ok' if g.checks.same_companion_at_least_40pct else 'fail' }}">Same companion on repeat ≥ 40%: {{ m.same_companion_rate|pct }} (of {{ m.repeat_bookings }} repeat bookings)</li>
+    <li class="{{ 'ok' if g.checks.cohort_at_least_50_payers else 'fail' }}">At least 50 payers old enough for the 30-day cohort: {{ m.repeat_30d_eligible }}</li>
+  </ul>
+  <p class="small">Annualised minutes count each payer's completed minutes over at least 30 days of tenure. Until 50 payers are in the cohort, the other checks are directional only.</p>
+</div>
+
+<form class="card form filters" method="get" action="/admin/metrics">
+  <label>CAC per paying customer, ₹ <input name="cac_rupees" value="{{ cac_rupees }}" inputmode="numeric"></label>
+  <label>Price, ₹/min <input name="rate_rupees" value="{{ rate // 100 }}" inputmode="numeric"></label>
+  <label>Payout share, % <input name="payout_pct" value="{{ payout_pct }}" inputmode="numeric"></label>
+  <label>Telephony, paise/min <input name="telephony_paise" value="{{ telephony_paise }}" inputmode="numeric"></label>
+  <button class="btn btn-small" type="submit">Recalculate</button>
+</form>
+
+<div class="grid-3">
+  <div class="card stat"><span>Requests</span><strong>{{ m.requests }}</strong></div>
+  <div class="card stat"><span>Paid bookings</span><strong>{{ m.paid_bookings }}</strong><em>{{ m.paid_conversion|pct }} of requests</em></div>
+  <div class="card stat"><span>Paying customers</span><strong>{{ m.payers }}</strong></div>
+  <div class="card stat"><span>Completed calls</span><strong>{{ m.completed_calls }}</strong><em>{{ m.no_shows }} no-shows</em></div>
+  <div class="card stat"><span>Billed minutes</span><strong>{{ m.billed_minutes }}</strong><em>avg {{ '%.1f'|format(m.avg_call_minutes) if m.avg_call_minutes else '—' }} min/call</em></div>
+  <div class="card stat"><span>Net collected</span><strong>{{ m.net_collected_paise|rupees }}</strong><em>after refunds, incl. GST</em></div>
+  <div class="card stat"><span>7-day repeat</span><strong>{{ m.repeat_7d|pct }}</strong><em>{{ m.repeat_7d_eligible }} eligible</em></div>
+  <div class="card stat"><span>Avg rating</span><strong>{{ '%.1f'|format(m.avg_rating) if m.avg_rating else '—' }}</strong><em>{{ m.feedback_count }} responses</em></div>
+  <div class="card stat"><span>Would pay again</span><strong>{{ m.would_pay_again_yes }}</strong><em>said yes</em></div>
+</div>
+
+<div class="card">
+  <h2>By acquisition channel</h2>
+  <table><thead><tr><th>Source</th><th>Requests</th><th>Paid</th><th>Conversion</th></tr></thead>
+  <tbody>{% for src, v in m.channels.items() %}<tr><td>{{ src }}</td><td>{{ v[0] }}</td><td>{{ v[1] }}</td><td>{{ (v[1] / v[0])|pct if v[0] else '—' }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No data yet.</td></tr>{% endfor %}</tbody></table>
+  <p class="small">Tag every campaign link with <code>?utm_source=name</code> on /book so this table can tell you which channel pays back.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Privacy — {{ brand }}{% endblock %}
+{% block content %}
+<h1>Privacy notice</h1>
+<p class="muted">Pilot notice, version {{ consent_version }}. Draft pending legal review under the Digital Personal Data Protection Act, 2023.</p>
+<div class="card legal">
+  <h2>What we collect</h2>
+  <ul>
+    <li>The name you give us, your mobile number, and your booking choices (companion, language, time, call length).</li>
+    <li>Anything you write in the optional "what would you like to talk about" box.</li>
+    <li>Payment status and amount from our payment provider. We never receive card or UPI credentials.</li>
+    <li>Call duration from our calling provider. <strong>Calls are not recorded.</strong></li>
+    <li>Feedback and reports you choose to send.</li>
+  </ul>
+  <h2>Why</h2>
+  <p>To arrange and bill your calls, keep the service safe, handle complaints and improve matching. We don't sell your data or use it for advertising profiles.</p>
+  <h2>Who sees it</h2>
+  <p>Only our small operations team. Your companion sees your first name, language and conversation note, never your phone number.</p>
+  <h2>How long</h2>
+  <p>Booking and payment records are kept as long as the law requires for tax and accounts. Conversation notes are deleted 90 days after the call.</p>
+  <h2>Your rights</h2>
+  <p>You can ask to see, correct or delete your data, or withdraw consent, by writing to {{ support_email }}.</p>
+</div>
+{% endblock %}

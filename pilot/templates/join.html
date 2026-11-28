@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errors_box %}
+{% block title %}Become a companion — {{ brand }}{% endblock %}
+{% block content %}
+<h1>Become a companion</h1>
+{% if sent %}
+<div class="alert alert-ok" role="status">Thank you. We've received your application and will contact you if there's a fit in your language and time slots.</div>
+{% else %}
+<p class="lead">We're looking for warm, patient adults who are good listeners. You set your own hours, can decline or end any call, and are never asked to share personal contact details or meet anyone.</p>
+<div class="card">
+  <h2>How it works</h2>
+  <ul>
+    <li>Short interview, ID and bank verification, and training on listening, privacy, boundaries and handling difficult calls.</li>
+    <li>You earn a share of every paid minute, paid out on a fixed schedule with a clear statement.</li>
+    <li>You can block any caller, and our team supports you if a call goes wrong.</li>
+  </ul>
+</div>
+{{ errors_box(errors) }}
+<form class="card form" method="post" action="/join" novalidate>
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <label>Full name <input name="name" maxlength="60" required value="{{ form.name or '' }}"></label>
+  <label>Mobile number <input name="phone" inputmode="tel" required value="{{ form.phone or '' }}"></label>
+  <label>City <input name="city" maxlength="60" required value="{{ form.city or '' }}"></label>
+  <label>Apply as
+    <select name="service" required>
+      <option value="">Choose one</option>
+      <option value="SAKHI" {% if form.service == 'SAKHI' %}selected{% endif %}>Sakhi (woman companion)</option>
+      <option value="MITRA" {% if form.service == 'MITRA' %}selected{% endif %}>Mitra (man companion)</option>
+    </select>
+  </label>
+  <fieldset>
+    <legend>Languages you speak fluently</legend>
+    <div class="choice-grid">
+      {% for l in languages %}
+      <label class="choice"><input type="checkbox" name="languages" value="{{ l }}" {% if form.languages and l in form.languages %}checked{% endif %}> {{ l }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <label>Hours per week you could offer <input name="hours_per_week" inputmode="numeric" value="{{ form.hours_per_week or '' }}"></label>
+  <label>Why would you be a good companion?
+    <textarea name="why" rows="4" maxlength="1500" required>{{ form.why or '' }}</textarea>
+  </label>
+  <label class="check"><input type="checkbox" name="age_confirm" value="yes" required> <span>I am 18 or older.</span></label>
+  <button class="btn" type="submit">Apply</button>
+</form>
+{% endif %}
+{% endblock %}
