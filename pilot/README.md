@@ -45,6 +45,18 @@ PILOT_DB_PATH=demo.sqlite3 uvicorn pilot.app:app --port 8000
 
 Tests: `pytest -q`
 
+## Deploy on Render
+
+`render.yaml` at the repo root sets everything up: a Starter web service in Singapore, a 1 GB persistent disk for the SQLite database, health checks and an auto-generated `PILOT_SECRET`.
+
+1. Merge the pilot PR into `main`.
+2. In Render: **New → Blueprint**, connect GitHub and pick `cbssakatpur/Sakhi-Mitra`.
+3. When prompted, set `ADMIN_PASSWORD` (12+ characters) and `SUPPORT_EMAIL`, then **Apply**.
+4. After the first deploy, open `https://<service>.onrender.com/healthz` (should say `ok`), then `/admin`.
+5. Custom domain: **Settings → Custom Domains** in the service, add the domain and create the DNS record Render shows. HTTPS is automatic.
+
+Cost: the Starter instance plus the disk is roughly US$7–8 a month. Don't use the free plan: its filesystem is wiped on every restart, so bookings would be lost. Render snapshots the disk daily; also download `/admin/export.csv` weekly.
+
 ## Running the pilot day to day
 
 1. **Recruit**: share `/join`, interview, verify ID and bank details, train, then add the companion in `/admin/companions` and tick KYC + Live.
