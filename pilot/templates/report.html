@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errors_box %}
+{% block title %}Report a concern — {{ brand }}{% endblock %}
+{% block content %}
+<h1>Report a concern</h1>
+<div class="alert">If anyone is in immediate danger, call <strong>112</strong> now. For mental-health support, call Tele-MANAS on <strong>14416</strong>.</div>
+{% if sent %}
+<div class="alert alert-ok" role="status">Thank you. Our team reviews every report. If you gave contact details, we'll follow up.</div>
+{% else %}
+{{ errors_box(errors) }}
+<form class="card form" method="post" action="/report" novalidate>
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <label>Booking reference (if you have one) <input name="booking_ref" maxlength="12" value="{{ form.booking_ref or '' }}" placeholder="SM-XXXXXX"></label>
+  <label>I am a
+    <select name="reporter_role" required>
+      <option value="">Choose one</option>
+      {% for v, t in [('CUSTOMER', 'Customer'), ('COMPANION', 'Companion'), ('OTHER', 'Someone else')] %}
+      <option value="{{ v }}" {% if form.reporter_role == v %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>What happened?
+    <select name="category" required>
+      <option value="">Choose one</option>
+      {% for c in categories %}<option value="{{ c }}" {% if form.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Details <textarea name="details" rows="5" maxlength="2000" required>{{ form.details or '' }}</textarea></label>
+  <label>How can we reach you? (optional) <input name="contact" maxlength="80" value="{{ form.contact or '' }}"></label>
+  <button class="btn" type="submit">Send report</button>
+</form>
+{% endif %}
+{% endblock %}

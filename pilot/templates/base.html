@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ brand }} — someone to talk to{% endblock %}</title>
+  <meta name="description" content="Book a private one-to-one voice conversation with a verified, trained companion. Clear pricing, your language, no pressure.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href="/">Sakhi<span>/</span>Mitra</a>
+      <nav class="nav">
+        <a href="/companions">Companions</a>
+        <a href="/how-it-works">How it works</a>
+        <a href="/safety">Safety</a>
+        <a class="btn btn-small" href="/book">Book a call</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="care-note">Sakhi/Mitra offers friendly conversation with paid companions. It is not therapy, counselling, dating or emergency care.
+        In an emergency, call <strong>112</strong>. For free mental-health support, call Tele-MANAS on <strong>14416</strong>.</p>
+      <nav class="footer-links">
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/safety">Safety rules</a>
+        <a href="/report">Report a concern</a>
+        <a href="/join">Become a companion</a>
+      </nav>
+      <p class="muted">Adults 18+ only · Questions: {{ support_email }}</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>Bookings</h1>
+  <a class="btn btn-small btn-ghost" href="/admin/export.csv">Export CSV</a>
+</div>
+{% if open_reports %}
+<div class="alert alert-error"><a href="/admin/reports">{{ open_reports }} open safety report{{ 's' if open_reports != 1 }}</a>: review before anything else.</div>
+{% endif %}
+<p class="filters">
+  <a href="/admin" class="{% if not status %}active{% endif %}">All</a>
+  {% for s in statuses %}
+  <a href="/admin?status={{ s }}" class="{% if status == s %}active{% endif %}">{{ s|replace('_', ' ')|title }} ({{ counts.get(s, 0) }})</a>
+  {% endfor %}
+</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Ref</th><th>Requested</th><th>Customer</th><th>Companion</th><th>Language</th><th>When</th><th>Min</th><th>Status</th><th>Paid</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><a href="/admin/bookings/{{ r.id }}">{{ r.ref }}</a></td>
+    <td>{{ r.created_at[:16]|replace('T', ' ') }}</td>
+    <td>{{ r.customer_name }}</td>
+    <td>{{ r.companion_name or ('Match: ' ~ r.service_pref|title) }}</td>
+    <td>{{ r.language }}</td>
+    <td>{{ r.preferred_date }} · {{ r.preferred_window.split(' ')[0] }}</td>
+    <td>{{ r.duration_min }}</td>
+    <td><span class="status status-{{ r.status|lower }}">{{ r.status|replace('_', ' ')|title }}</span></td>
+    <td>{{ r.paid_paise|rupees if r.paid_paise else '' }}</td>
+    <td>{{ r.source or 'direct' }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="10" class="muted">No bookings yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Terms — {{ brand }}{% endblock %}
+{% block content %}
+<h1>Terms of service</h1>
+<p class="muted">Pilot terms, version {{ consent_version }}. Draft pending legal review.</p>
+<div class="card legal">
+  <h2>1. The service</h2>
+  <p>Sakhi/Mitra connects adults with independent, paid conversation companions for one-to-one voice calls. Companions offer friendly, non-judgemental conversation.
+    The service is not therapy, counselling, medical or legal advice, dating, matchmaking, an escort service or an emergency service.</p>
+  <h2>2. Who can use it</h2>
+  <p>You must be 18 or older and give accurate information. We may decline or end any booking or account where there is a safety concern.</p>
+  <h2>3. Prices and payment</h2>
+  <p>The price per minute, including GST, is shown before you book. Payment is taken through our payment provider's secure link before the call.
+    You're charged for minutes used, rounded up to the next whole minute. Unused prepaid minutes are refunded to the original payment method.
+    A call that fails to connect for reasons on our side is refunded in full.</p>
+  <h2>4. Conduct</h2>
+  <p>You agree to follow the <a href="/safety">safety rules</a>. In particular: no sexual content, harassment or threats; no exchange of personal contact details;
+    no arrangements to meet; no payments outside the platform. We may end a call, withhold a refund for a rule break by you, and ban accounts that break these rules.</p>
+  <h2>5. Companions</h2>
+  <p>Companions are independent adults engaged under a separate agreement. They may decline or end any call and block any caller.</p>
+  <h2>6. Liability</h2>
+  <p>We take reasonable care in verifying and training companions, but we can't guarantee the outcome of any conversation.
+    Nothing in these terms limits rights you have under Indian consumer law.</p>
+  <h2>7. Complaints</h2>
+  <p>Contact {{ support_email }} or use <a href="/report">Report a concern</a>. We aim to acknowledge complaints within 24 hours.</p>
+</div>
+{% endblock %}

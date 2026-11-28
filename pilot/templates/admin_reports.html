@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+{% block title %}Safety reports{% endblock %}
+{% block content %}
+<h1>Safety reports</h1>
+<p class="muted">Anything marked "Someone may be at risk" needs a same-hour response. Escalate threats to the police (112).</p>
+{% for r in rows %}
+<div class="card {% if r.status == 'OPEN' %}card-alert{% endif %}">
+  <p><strong>{{ r.category }}</strong> · from {{ r.reporter_role|lower }} · {{ r.created_at[:16]|replace('T', ' ') }} UTC
+    {% if r.booking_ref %}· booking {{ r.booking_ref }}{% endif %}{% if r.contact %} · contact: {{ r.contact }}{% endif %}</p>
+  <p>{{ r.details }}</p>
+  <form method="post" action="/admin/reports/{{ r.id }}" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="status">
+      {% for s in ['OPEN', 'IN_REVIEW', 'ESCALATED', 'RESOLVED'] %}<option value="{{ s }}" {% if r.status == s %}selected{% endif %}>{{ s|replace('_', ' ')|title }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-small" type="submit">Set</button>
+  </form>
+</div>
+{% else %}
+<p class="muted">No reports.</p>
+{% endfor %}
+{% endblock %}

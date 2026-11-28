@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import companion_card %}
+{% block content %}
+<section class="hero">
+  <h1>Someone to talk to.<br>Someone who listens.<br>Someone you can talk to again.</h1>
+  <p class="lead">Book a private voice conversation with a real, verified companion, in a language you're comfortable with.
+    You see the price before you pay, and you can end the call whenever you like.</p>
+  <p>
+    <a class="btn" href="/book">Book a call</a>
+    <a class="btn btn-ghost" href="/companions">Meet the companions</a>
+  </p>
+  <p class="muted">From {{ rate|rupees }} per minute · 15, 30 or 45 minutes · Adults 18+</p>
+</section>
+
+<section class="grid-3">
+  <div class="card">
+    <h2>Real people</h2>
+    <p>Every companion is an adult who has passed an ID check, an interview and training on listening, privacy and boundaries. No bots.</p>
+  </div>
+  <div class="card">
+    <h2>Your choice</h2>
+    <p>Choose a Sakhi (woman companion) or a Mitra (man companion), your language and a time that suits you. Liked the conversation? Ask for the same person next time.</p>
+  </div>
+  <div class="card">
+    <h2>Private and respectful</h2>
+    <p>Calls connect through a masked number, so neither of you sees the other's phone number. Calls are not recorded.</p>
+  </div>
+</section>
+
+{% if companions %}
+<section>
+  <h2>Companions available this week</h2>
+  <div class="grid-3">
+    {% for c in companions %}{{ companion_card(c) }}{% endfor %}
+  </div>
+  <p><a href="/companions">See all companions →</a></p>
+</section>
+{% endif %}
+
+<section class="card boundary">
+  <h2>What this is, and what it isn't</h2>
+  <p>A friendly, non-judgemental conversation with a paid companion. It is not therapy, dating, romance or an escort service.
+    Companions won't share personal contact details or meet in person. <a href="/safety">Read the safety rules</a>.</p>
+</section>
+{% endblock %}

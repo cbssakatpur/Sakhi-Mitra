@@ -1,0 +1,47 @@
+{% extends "admin_base.html" %}
+{% block title %}Companions{% endblock %}
+{% macro companion_form(c=None) %}
+<form class="form" method="post" action="/admin/companions">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="cid" value="{{ c.id if c else '' }}">
+  <div class="grid-2">
+    <label>Display name <input name="display_name" maxlength="40" required value="{{ c.display_name if c else '' }}"></label>
+    <label>Service
+      <select name="service">
+        <option value="SAKHI" {% if c and c.service == 'SAKHI' %}selected{% endif %}>Sakhi</option>
+        <option value="MITRA" {% if c and c.service == 'MITRA' %}selected{% endif %}>Mitra</option>
+      </select>
+    </label>
+    <label>Rate, ₹/min incl. GST <input name="rate_rupees" value="{{ (c.rate_paise_min / 100) if c else (rate / 100) }}" inputmode="decimal"></label>
+    <label>Payout share, % of net <input name="payout_share_pct" value="{{ (c.payout_share_bps // 100) if c else 35 }}" inputmode="numeric"></label>
+  </div>
+  <fieldset><legend>Languages</legend>
+    <div class="choice-grid">
+      {% for l in languages %}
+      <label class="choice"><input type="checkbox" name="languages" value="{{ l }}" {% if c and l in c.languages %}checked{% endif %}> {{ l }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <label>Interests (public) <input name="interests" maxlength="200" value="{{ c.interests if c else '' }}" placeholder="cricket, cooking, old Hindi films"></label>
+  <label>Usual availability (public) <input name="availability" maxlength="200" value="{{ c.availability if c else '' }}" placeholder="Weekday evenings, Sunday mornings"></label>
+  <label>Bio (public) <textarea name="bio" rows="3" maxlength="600">{{ c.bio if c else '' }}</textarea></label>
+  <label class="check"><input type="checkbox" name="kyc_verified" value="yes" {% if c and c.kyc_verified %}checked{% endif %}> <span>KYC, payout details and training complete</span></label>
+  <label class="check"><input type="checkbox" name="active" value="yes" {% if c and c.active %}checked{% endif %}> <span>Live on the website</span></label>
+  <button class="btn btn-small" type="submit">{{ 'Save' if c else 'Add companion' }}</button>
+</form>
+{% endmacro %}
+{% block content %}
+<h1>Companions</h1>
+<p class="muted">Use a display name only: never a companion's full name, number or photo. A companion can go live only after KYC and training.</p>
+{% for c in rows %}
+<details class="card">
+  <summary><strong>{{ c.display_name }}</strong> · {{ c.service|title }} · {{ c.languages }} · {{ c.rate_paise_min|rupees }}/min
+    · {% if c.active %}<span class="status status-paid">Live</span>{% elif c.kyc_verified %}<span class="status">Verified, hidden</span>{% else %}<span class="status status-requested">Pending KYC</span>{% endif %}</summary>
+  {{ companion_form(c) }}
+</details>
+{% endfor %}
+<div class="card">
+  <h2>Add a companion</h2>
+  {{ companion_form() }}
+</div>
+{% endblock %}

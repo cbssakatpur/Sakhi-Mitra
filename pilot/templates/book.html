@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errors_box %}
+{% block title %}Book a call — {{ brand }}{% endblock %}
+{% block content %}
+<h1>Book a call</h1>
+<p class="lead">Tell us when you'd like to talk. We'll confirm a companion and send you a secure payment link. Nothing is charged until you pay that link.</p>
+{{ errors_box(errors) }}
+
+<form class="card form" method="post" action="/book" novalidate>
+  <input type="hidden" name="source" value="{{ form.source or '' }}">
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+  <label>What should we call you?
+    <input name="customer_name" maxlength="60" required value="{{ form.customer_name or '' }}" autocomplete="given-name">
+    <span class="hint">A first name or nickname is fine.</span>
+  </label>
+
+  <label>Mobile number
+    <input name="phone" inputmode="tel" required value="{{ form.phone or '' }}" autocomplete="tel" placeholder="98765 43210">
+    <span class="hint">Used only to send your payment link and connect the call through a masked number.</span>
+  </label>
+
+  <fieldset>
+    <legend>Who would you like to talk to?</legend>
+    <label>Companion
+      <select name="companion_id">
+        <option value="">Match me with someone suitable</option>
+        {% for c in companions %}
+        <option value="{{ c.id }}" {% if form.companion_id|string == c.id|string %}selected{% endif %}>
+          {{ c.display_name }} ({{ 'Sakhi' if c.service == 'SAKHI' else 'Mitra' }}, {{ c.languages }}) · {{ c.rate_paise_min|rupees }}/min
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>If you'd like us to match you: preferred service
+      <select name="service_pref">
+        {% for v, t in [('ANY', 'Either is fine'), ('SAKHI', 'Sakhi (a woman companion)'), ('MITRA', 'Mitra (a man companion)')] %}
+        <option value="{{ v }}" {% if (form.service_pref or 'ANY') == v %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Language
+      <select name="language" required>
+        <option value="">Choose a language</option>
+        {% for l in languages %}<option value="{{ l }}" {% if form.language == l %}selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>When?</legend>
+    <label>Date
+      <input type="date" name="preferred_date" min="{{ min_date }}" max="{{ max_date }}" required value="{{ form.preferred_date or '' }}">
+    </label>
+    <label>Time window
+      <select name="preferred_window" required>
+        <option value="">Choose a window</option>
+        {% for w in windows %}<option value="{{ w }}" {% if form.preferred_window == w %}selected{% endif %}>{{ w }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Call length
+      <select name="duration_min">
+        {% for d in ['15', '30', '45'] %}
+        <option value="{{ d }}" {% if (form.duration_min or '15') == d %}selected{% endif %}>{{ d }} minutes (about {{ (rate * d|int)|rupees }})</option>
+        {% endfor %}
+      </select>
+      <span class="hint">{{ rate|rupees }} per minute including GST{% if selected %} for {{ selected.display_name }}{% endif %}. You pay only for the minutes you use; unused prepaid minutes are refunded.</span>
+    </label>
+  </fieldset>
+
+  <label>Anything you'd like the conversation to be about? (optional)
+    <textarea name="conversation_hint" maxlength="280" rows="3" placeholder="e.g. just a relaxed chat after work, cricket, moving to a new city">{{ form.conversation_hint or '' }}</textarea>
+    <span class="hint">Please don't share health, financial or other sensitive details here.</span>
+  </label>
+
+  <label class="check"><input type="checkbox" name="age_confirm" value="yes" required> <span>I am 18 or older.</span></label>
+  <label class="check"><input type="checkbox" name="terms_accept" value="yes" required>
+    <span>I accept the <a href="/terms" target="_blank">terms</a> and <a href="/safety" target="_blank">safety rules</a>, and understand this is friendly conversation, not therapy, dating or emergency care.</span></label>
+
+  <button class="btn" type="submit">Request my call</button>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+# Render Blueprint for the Sakhi/Mitra concierge pilot.
+# New > Blueprint in the Render dashboard, pick this repo, then fill in the
+# values marked sync: false when Render asks for them.
+services:
+  - type: web
+    name: sakhi-mitra-pilot
+    runtime: python
+    region: singapore          # closest Render region to India
+    plan: starter              # a persistent disk needs a paid instance; free instances lose data on restart
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn pilot.app:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: pilot-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: PILOT_DB_PATH
+        value: /var/data/pilot.sqlite3
+      - key: PILOT_SECRET
+        generateValue: true
+      - key: ADMIN_USER
+        value: ops
+      - key: ADMIN_PASSWORD
+        sync: false            # set a 12+ character password when prompted
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: DEFAULT_RATE_PAISE_MIN
+        value: "1500"
+      - key: PAYMENT_LINK_HOSTS
+        value: rzp.io,razorpay.me,pages.razorpay.com

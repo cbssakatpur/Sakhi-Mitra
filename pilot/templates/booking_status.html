@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Your booking {{ b.ref }} — {{ brand }}{% endblock %}
+{% block content %}
+{% if request.query_params.get('thanks') %}
+<div class="alert alert-ok" role="status">Thank you for your feedback.</div>
+{% endif %}
+<h1>Booking {{ b.ref }}</h1>
+<p class="muted">Bookmark this page: it's the easiest way to check your booking.</p>
+
+{% set steps = [('REQUESTED', 'Request received'), ('CONFIRMED', 'Companion confirmed'), ('PAYMENT_SENT', 'Payment link sent'), ('PAID', 'Paid, call scheduled'), ('COMPLETED', 'Call completed')] %}
+{% set order = ['REQUESTED', 'CONFIRMED', 'PAYMENT_SENT', 'PAID', 'COMPLETED'] %}
+{% if b.status in order %}
+<ol class="steps">
+  {% for key, label in steps %}
+  <li class="{% if order.index(key) <= order.index(b.status) %}done{% endif %}">{{ label }}</li>
+  {% endfor %}
+</ol>
+{% else %}
+<div class="alert">This booking is <strong>{{ b.status|replace('_', ' ')|lower }}</strong>. If that's unexpected, write to {{ support_email }} with your reference.</div>
+{% endif %}
+
+<div class="card">
+  <dl class="facts">
+    <dt>Companion</dt><dd>{{ b.companion_name or 'We are finding the best match for you' }}</dd>
+    <dt>Language</dt><dd>{{ b.language }}</dd>
+    <dt>When</dt><dd>{{ b.preferred_date }}, {{ b.preferred_window }}</dd>
+    <dt>Length</dt><dd>{{ b.duration_min }} minutes</dd>
+    <dt>Price</dt><dd>{{ b.rate_paise_min|rupees }}/min including GST · about {{ estimate|rupees }} for {{ b.duration_min }} minutes</dd>
+  </dl>
+</div>
+
+{% if b.status == 'PAYMENT_SENT' and b.payment_link %}
+<div class="card">
+  <h2>Pay to confirm your call</h2>
+  <p>Payment is handled by our payment provider. We never see your card or UPI details.</p>
+  <p><a class="btn" href="{{ b.payment_link }}" rel="noopener noreferrer">Pay securely</a></p>
+</div>
+{% elif b.status == 'PAID' %}
+<div class="card">
+  <h2>You're all set</h2>
+  <p>Your companion will call you from a masked number in your chosen window. If you need to change the time, reply to our message or write to {{ support_email }}.</p>
+</div>
+{% elif b.status == 'COMPLETED' %}
+<div class="card">
+  <h2>How was your conversation?</h2>
+  {% if has_feedback %}
+  <p>Thanks for telling us. Want to talk again? <a href="/book{% if b.companion_id %}?companion={{ b.companion_id }}{% endif %}">Book another call{% if b.companion_name %} with {{ b.companion_name }}{% endif %}</a>.</p>
+  {% else %}
+  <p><a class="btn" href="/f/{{ b.token }}">Share quick feedback</a></p>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p>We'll message you shortly to confirm your companion and send a payment link.</p></div>
+{% endif %}
+
+<p class="small">Something wrong? <a href="/report?ref={{ b.ref }}">Report a concern</a>. You can end any call at any time.</p>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% macro companion_card(c) %}
+<article class="card companion-card">
+  <div class="avatar avatar-{{ c.service|lower }}" aria-hidden="true">{{ c.display_name[:1] }}</div>
+  <div>
+    <h3><a href="/companions/{{ c.id }}">{{ c.display_name }}</a></h3>
+    <p class="tag-row">
+      <span class="tag">{{ 'Sakhi' if c.service == 'SAKHI' else 'Mitra' }}</span>
+      <span class="tag tag-verified">ID verified</span>
+    </p>
+    <p class="muted">{{ c.languages }}</p>
+    {% if c.interests %}<p class="small">Enjoys talking about: {{ c.interests }}</p>{% endif %}
+    <p class="price">{{ c.rate_paise_min|rupees }}/min</p>
+    <a class="btn btn-small" href="/book?companion={{ c.id }}">Book {{ c.display_name }}</a>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro errors_box(errors) %}
+{% if errors %}
+<div class="alert alert-error" role="alert">
+  <p><strong>Please fix the following:</strong></p>
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endmacro %}

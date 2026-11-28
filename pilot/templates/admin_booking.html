@@ -1,0 +1,64 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ b.ref }}{% endblock %}
+{% block content %}
+<p><a href="/admin">← All bookings</a></p>
+<h1>{{ b.ref }} · {{ b.customer_name }}</h1>
+<div class="grid-2">
+  <div class="card">
+    <h2>Request</h2>
+    <dl class="facts">
+      <dt>Phone</dt><dd>{{ b.phone }}</dd>
+      <dt>Wants</dt><dd>{{ b.service_pref|title }}{% if b.requested_companion_id %} · asked for companion #{{ b.requested_companion_id }}{% endif %}</dd>
+      <dt>Language</dt><dd>{{ b.language }}</dd>
+      <dt>When</dt><dd>{{ b.preferred_date }}, {{ b.preferred_window }}</dd>
+      <dt>Length</dt><dd>{{ b.duration_min }} min at {{ b.rate_paise_min|rupees }}/min = {{ (b.rate_paise_min * b.duration_min)|rupees }}</dd>
+      <dt>Note</dt><dd>{{ b.conversation_hint or '—' }}</dd>
+      <dt>Source</dt><dd>{{ b.source or 'direct' }}</dd>
+      <dt>Consent</dt><dd>18+ and terms {{ b.consent_version }} at {{ b.created_at[:16]|replace('T', ' ') }} UTC</dd>
+    </dl>
+    <p class="small">Customer status page: <code>{{ status_url }}</code></p>
+    {% if b.status == 'COMPLETED' %}<p class="small">Feedback link: <code>{{ feedback_url }}</code></p>{% endif %}
+  </div>
+
+  <form class="card form" method="post" action="/admin/bookings/{{ b.id }}">
+    <h2>Update</h2>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Status
+      <select name="status">
+        {% for s in statuses %}<option value="{{ s }}" {% if b.status == s %}selected{% endif %}>{{ s|replace('_', ' ')|title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Companion
+      <select name="companion_id">
+        <option value="">Not assigned</option>
+        {% for c in companions %}
+        <option value="{{ c.id }}" {% if b.companion_id == c.id %}selected{% endif %}>{{ c.display_name }} ({{ c.service|title }}, {{ c.languages }}){% if not c.active %} [inactive]{% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Payment link (Razorpay) <input name="payment_link" value="{{ b.payment_link }}" placeholder="https://rzp.io/..."></label>
+    <label>Amount paid, ₹ <input name="paid_rupees" value="{{ (b.paid_paise / 100) if b.paid_paise else '' }}" inputmode="decimal"></label>
+    <label>Amount refunded, ₹ <input name="refunded_rupees" value="{{ (b.refunded_paise / 100) if b.refunded_paise else '' }}" inputmode="decimal"></label>
+    <label>Billed minutes (from the calling provider's record) <input name="billed_minutes" value="{{ b.billed_minutes }}" inputmode="numeric"></label>
+    <label>Ops notes <textarea name="ops_notes" rows="3">{{ b.ops_notes }}</textarea></label>
+    <button class="btn" type="submit">Save</button>
+    <p class="hint">Refund any unused prepaid minutes: amount paid minus billed minutes × rate.</p>
+  </form>
+</div>
+
+{% if fb %}
+<div class="card">
+  <h2>Feedback</h2>
+  <p>Rating {{ fb.rating }}/5 · felt heard: {{ fb.felt_heard|lower }} · same companion again: {{ fb.same_again|lower }} · would pay again: {{ fb.would_pay_again|lower }}</p>
+  {% if fb.comment %}<p>"{{ fb.comment }}"</p>{% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>This customer's other bookings ({{ history|length }})</h2>
+  {% if history %}
+  <table><thead><tr><th>Ref</th><th>Created</th><th>Companion</th><th>Status</th><th>Min</th></tr></thead>
+  <tbody>{% for h in history %}<tr><td>{{ h.ref }}</td><td>{{ h.created_at[:10] }}</td><td>{{ h.companion_name or '—' }}</td><td>{{ h.status|title }}</td><td>{{ h.billed_minutes }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">First booking.</p>{% endif %}
+</div>
+{% endblock %}

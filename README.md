@@ -1,4 +1,8 @@
-# Sakhi / Mitra V3 — Core Platform Backend
+# Sakhi / Mitra V3
+
+> **Start with the concierge pilot in [`pilot/`](pilot/README.md).** The viability review found that lifetime value against acquisition cost is unproven, so Phases 0–1 (manual matching, payment links, metrics and a go/no-go gate) come before the Phase 2 core platform below.
+
+## Core platform backend (Phase 2)
 
 Reference implementation for the **Sakhi / Mitra V3** Pan-India Human Companionship Marketplace, engineered strictly around V3 Section 9.1–9.3 reliability, money-authority, concurrency, and security rules.
 
@@ -54,11 +58,13 @@ python workers/outbox_worker.py
 python jobs/reconcile_cdr.py /path/to/provider_cdr.csv 2026-11-24
 ```
 
-## Push to GitHub (`cbssakapur/sakhi-mitra-v3`)
+## Known gaps before Phase 2 goes live
 
-```bash
-git init -b main
-git add .
-git commit -m "Initial Sakhi/Mitra V3 backend, schemas, locks, outbox worker & CDR reconciliation"
-gh repo create cbssakapur/sakhi-mitra-v3 --private --source=. --remote=origin --push
-```
+Found in the 28 Nov 2026 review; see the PR description for details.
+
+- No authentication: `/api/v3/calls/initiate` trusts any `caller_id` in the request body.
+- No outbound call to a telephony provider yet; the webhook payload format is generic, not Exotel's or Razorpay's real formats.
+- Calls can be billed past the authorised hold if the provider reports more seconds; no server-side disconnect at the hold limit.
+- Stuck calls (no webhook) leave the companion `BUSY` and block them through `uq_companion_active_call`; needs a timeout sweeper.
+- Redis publish happens inside the DB transaction, so a rolled-back call can still notify the companion.
+- Fixed: out-of-order events (e.g. late `RINGING`) used to release the companion lock mid-call and return a 500.

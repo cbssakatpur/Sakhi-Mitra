@@ -242,6 +242,7 @@ async def telephony_webhook(
     event_type = str(payload["event_type"]).upper()
     billable_seconds = int(payload.get("billable_seconds", 0))
     payload_hash = hashlib.sha256(raw_body).hexdigest()
+    final_state = None  # set only when this event settles the call
 
     async with db_pool.acquire() as conn:
         async with conn.transaction():
@@ -387,6 +388,11 @@ async def telephony_webhook(
                         "charged_paise": split["gross"],
                     }),
                 )
+
+    if final_state is None:
+        # Late or out-of-order event (e.g. RINGING after CONNECTED). It is logged in
+        # telephony_events, but must not touch the call or release the companion lock.
+        return {"status": "ignored_out_of_order", "event_type": event_type}
 
     meta = await redis.hgetall(f"call_meta:{call_id}")
     if meta:

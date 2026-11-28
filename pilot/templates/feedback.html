@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errors_box %}
+{% block title %}Feedback — {{ brand }}{% endblock %}
+{% block content %}
+<h1>How was your call?</h1>
+{% if done %}
+<div class="card"><p>Thanks, we already have your feedback for booking {{ b.ref }}.</p></div>
+{% elif b.status != 'COMPLETED' %}
+<div class="card"><p>Feedback opens after your call is completed.</p></div>
+{% else %}
+{{ errors_box(errors) }}
+<form class="card form" method="post" action="/f/{{ b.token }}">
+  <fieldset>
+    <legend>Overall, how was it?</legend>
+    <div class="choice-row">
+      {% for n in ['1', '2', '3', '4', '5'] %}
+      <label class="choice"><input type="radio" name="rating" value="{{ n }}" required> {{ n }}</label>
+      {% endfor %}
+    </div>
+    <span class="hint">1 = poor, 5 = excellent</span>
+  </fieldset>
+  {% for name, q, opts in [
+      ('felt_heard', 'Did you feel listened to?', [('YES', 'Yes'), ('SOMEWHAT', 'Somewhat'), ('NO', 'No')]),
+      ('same_again', 'Would you like to talk to the same companion again?', [('YES', 'Yes'), ('MAYBE', 'Maybe'), ('NO', 'No')]),
+      ('would_pay_again', 'Would you pay for another call?', [('YES', 'Yes'), ('MAYBE', 'Maybe'), ('NO', 'No')])] %}
+  <fieldset>
+    <legend>{{ q }}</legend>
+    <div class="choice-row">
+      {% for v, t in opts %}<label class="choice"><input type="radio" name="{{ name }}" value="{{ v }}" required> {{ t }}</label>{% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <label>Anything else? (optional)
+    <textarea name="comment" rows="3" maxlength="1000"></textarea>
+  </label>
+  <button class="btn" type="submit">Send feedback</button>
+  <p class="small">If something on the call made you uncomfortable, please <a href="/report?ref={{ b.ref }}">report it</a> as well.</p>
+</form>
+{% endif %}
+{% endblock %}
